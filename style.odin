@@ -88,7 +88,7 @@ render :: proc(style: Style, text: string, allocator := context.temp_allocator) 
 	lines, widest := block_lines(text, allocator)
 	// take into account the title
 	widest = max(widest, display_width_of_string(style.title))
-	content_w = max(content_w, widest) + 1
+	content_w = max(content_w, widest)
 	row_w := pad.left + content_w + pad.right
 
 	extra := max(style.height - pad.top - pad.bottom - len(lines), 0)

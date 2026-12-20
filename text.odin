@@ -54,7 +54,7 @@ wrap :: proc(s: string, limit: int, allocator := context.temp_allocator) -> stri
 	first := true
 
 	for paragraph in strings.split_iterator(&rest, "\n") {
-		format, found_format := incomplete_style(paragraph)
+		format, found_format := incomplete_style(paragraph, allocator)
 		if !first {
 			if found_format {
 				strings.write_string(&w.out, "\e[0m")
@@ -86,9 +86,9 @@ wrap :: proc(s: string, limit: int, allocator := context.temp_allocator) -> stri
 
 // parse a string, and keep a start /end pair
 // assume end is \e[0m
-incomplete_style :: proc(s: string) -> (format: string, found: bool) {
-	start := make([dynamic]string, 0)
-	end := make([dynamic]string, 0)
+incomplete_style :: proc(s: string, allocator: mem.Allocator) -> (format: string, found: bool) {
+	start := make([dynamic]string, 0, allocator)
+	end := make([dynamic]string, 0, allocator)
 
 	itr := tokenizer_make(s)
 
@@ -110,7 +110,7 @@ incomplete_style :: proc(s: string) -> (format: string, found: bool) {
 		return "", false
 	}
 
-	return strings.join(start[:len(end)], ""), true
+	return strings.join(start[:len(end)], "", allocator), true
 }
 
 
@@ -173,12 +173,48 @@ clip :: proc(block: string, width, height: int, allocator := context.temp_alloca
 	return strings.join(lines, "\n", allocator)
 }
 
+// line_format will return line and []format to be applied for subsequent lines
+line_format :: proc(l: string, c: ^LnContext, allocator: mem.Allocator) {
+	bld := strings.builder_make(allocator)
+	if len(c.prev_format) > 0 {
+		// write previous formats
+		for f in c.prev_format {
+			strings.write_string(&bld, f)
+		}
+	}
+	strings.write_string(&bld, l)
+	itr := tokenizer_make(l)
+	for tok in next_token(&itr) {
+		if tok.escape {
+			end_token := tok_is_end(tok)
+			if end_token {if len(c.prev_format) > 0 {
+					pop(&c.prev_format)
+				}
+			} else if (!end_token) {
+				append(&c.prev_format, tok.text)
+			}
+		}
+	}
+	if len(c.prev_format) > 0 {
+		strings.write_string(&bld, "\e[0m")
+	}
+	c.line = strings.to_string(bld)
+}
+
+LnContext :: struct {
+	line:        string,
+	prev_format: [dynamic]string,
+}
+
 // block_lines - split the block into line and measures the widest
 block_lines :: proc(block: string, allocator: mem.Allocator) -> (lines: []string, widest: int) {
 	lines = strings.split(block, "\n", allocator)
+	ctx := LnContext{}
+	for &line in lines {
+		line_format(line, &ctx, allocator)
 
-	for line in lines {
-		widest = max(widest, display_width_of_string(line))
+		line = ctx.line
+		widest = max(widest, display_width_of_string(ctx.line))
 	}
 
 	return lines, widest
