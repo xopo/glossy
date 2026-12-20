@@ -173,6 +173,7 @@ title_edge := proc(
 	strings.write_string(&b, left)
 	strings.write_string(&b, horizontal_line)
 	vis_used := 0
+	last_tok: Token
 	for idx in 0 ..< edge_width - 1 {
 		char := horizontal_line
 		if idx < text_width + 1 {
@@ -185,16 +186,19 @@ title_edge := proc(
 				vis_used = 1
 				strings.write_string(&b, char)
 				tok, ok = next_token(&it)
+				last_tok = tok
 				if ok {
 					char = tok.text
 				}
 			}
-
 		}
 		strings.write_string(&b, char)
 	}
 
 	if vis_used > 0 {
+		if last_tok.width == 0 {
+			strings.write_string(&b, horizontal_line)
+		}
 		strings.write_string(&b, "\e[0m")
 	}
 

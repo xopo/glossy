@@ -5,6 +5,23 @@ import "core:fmt"
 Color_Set :: bit_set[Color]
 
 main :: proc() {
+	clear_screen()
+	base := Style {
+		width     = 24,
+		padding   = padding(1),
+		border    = .Rounded,
+		border_fg = .Gray,
+	}
+	text := "Boxes wrap \e[32;1mtheir text to the width you\e[0m \e[31mgave them\e[0m"
+	fmt.println(render(base, text))
+	// left_box := box("some content", .Normal, .Green, title = "abcd")
+	// right_box := box("some content", .Normal, .Green, title = "\e[31mabd\e[0m")
+	// fmt.println(join_vertical(.Left, left_box, right_box))
+	// left_box1 := box("some content", .Normal, .Green, title = "abcd")
+	// right_box1 := box("some content", .Normal, .Green, title = "a\e[31mb\e[0mc\e[34;4me\e[0md")
+}
+
+main_ :: proc() {
 	defer free_all(context.temp_allocator)
 	clear_screen()
 
@@ -72,7 +89,7 @@ main :: proc() {
 	center.align_h = .Center
 	center.border = .Thick
 	center.border_fg = .Blue
-	center.fg = .Green
+	center.fg = .Orange
 	center.title = " Center align "
 	right.align_h = .Right
 	right.fg = .Yellow
@@ -81,9 +98,11 @@ main :: proc() {
 
 	text := "Boxes wrap \e[32;1mtheir text to the width you\e[0m \e[31mgave them\e[0m"
 
+	fmt.printfln(text)
 	fmt.println(
 		join_horizontal(.Top, render(left, text), render(center, text), render(right, text)),
 	)
+
 	title: Style = {
 		padding    = padding(0, 3),
 		align_h    = .Center,
@@ -99,6 +118,11 @@ main :: proc() {
 	left_box := box("some content", .Normal, .Green, title = "Deck 1/19 [Front]")
 	right_box := box("some content", .Normal, .Green, title = "\e[31mDeck 1/19 [Front]\e[0m")
 	fmt.println(join_vertical(.Left, left_box, right_box))
+
+
+	left_box1 := box("some content", .Normal, .Green, title = "abcd")
+	right_box1 := box("some content", .Normal, .Green, title = "a\e[31mb\e[0mc\e[34;4me\e[0md")
+	fmt.println(join_vertical(.Left, left_box1, right_box1))
 
 	fmt.println(render({border = .Normal}, "hi"))
 
