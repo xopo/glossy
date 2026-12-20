@@ -70,6 +70,8 @@ main :: proc() {
 	left.fg = .Black
 	left.title = " Left align "
 	center.align_h = .Center
+	center.border = .Thick
+	center.border_fg = .Blue
 	center.fg = .Green
 	center.title = " Center align "
 	right.align_h = .Right
@@ -77,10 +79,10 @@ main :: proc() {
 	right.bg = .Blue
 	right.title = " Right align "
 
-	text := "Boxes wrap their \e[32;1mtext to the width you\e[0m \e[31mgave them\e[0m"
+	text := "Boxes wrap \e[32;1mtheir text to the width you\e[0m \e[31mgave them\e[0m"
 
 	fmt.println(
-		join_horizontal(.Top, render(left, text), render(right, text), render(center, text)),
+		join_horizontal(.Top, render(left, text), render(center, text), render(right, text)),
 	)
 	title: Style = {
 		padding    = padding(0, 3),
@@ -94,8 +96,9 @@ main :: proc() {
 	fmt.println(render(title, "glossy"))
 
 
-	box := box("some content", .Normal, .Green, title = " \e[31mDeck 1/19 [Front]\e[0m ")
-	fmt.println(box)
+	left_box := box("some content", .Normal, .Green, title = "Deck 1/19 [Front]")
+	right_box := box("some content", .Normal, .Green, title = "\e[31mDeck 1/19 [Front]\e[0m")
+	fmt.println(join_vertical(.Left, left_box, right_box))
 
 	fmt.println(render({border = .Normal}, "hi"))
 

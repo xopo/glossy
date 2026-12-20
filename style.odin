@@ -86,9 +86,9 @@ render :: proc(style: Style, text: string, allocator := context.temp_allocator) 
 	}
 
 	lines, widest := block_lines(text, allocator)
-	widest = max(widest, block_width(style.title) + 2)
-	fmt.printfln("lines: %d, widest: %d, text: %s, chars: %v", len(lines), widest, text, text)
-	content_w = max(content_w, widest)
+	// take into account the title
+	widest = max(widest, display_width_of_string(style.title))
+	content_w = max(content_w, widest) + 1
 	row_w := pad.left + content_w + pad.right
 
 	extra := max(style.height - pad.top - pad.bottom - len(lines), 0)
@@ -161,34 +161,39 @@ regular_edge := proc(
 }
 
 title_edge := proc(
-	left, h, right: string,
-	w: int,
+	left, horizontal_line, right: string,
+	edge_width: int,
 	open, title: string,
 	allocator: mem.Allocator,
 ) -> string {
 	b := strings.builder_make(allocator)
-	text_width := block_width(title)
+	text_width := display_width_of_string(title)
 
 	it := tokenizer_make(title)
 	strings.write_string(&b, left)
-	fmt.printfln("bro width: %d, text_size: %d", w, text_width)
+	strings.write_string(&b, horizontal_line)
 	vis_used := 0
-	for idx in 0 ..< w {
-		char := h
-		if idx < text_width {
+	for idx in 0 ..< edge_width - 1 {
+		char := horizontal_line
+		if idx < text_width + 1 {
 			tok, ok := next_token(&it)
 			if ok {
-				if tok.escape {
-					vis_used = 1
-				}
 				char = tok.text
 			}
-		} else if vis_used > 0 {
-			strings.write_string(&b, "\e[0m")
-			vis_used = min(vis_used, 0)
+
+			for ok && tok.escape {
+				vis_used = 1
+				strings.write_string(&b, char)
+				tok, ok = next_token(&it)
+				if ok {
+					char = tok.text
+				}
+			}
+
 		}
 		strings.write_string(&b, char)
 	}
+
 	if vis_used > 0 {
 		strings.write_string(&b, "\e[0m")
 	}

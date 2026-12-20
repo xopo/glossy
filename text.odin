@@ -1,5 +1,6 @@
 package glossy
 
+import "core:fmt"
 import "core:mem"
 import "core:strings"
 
@@ -53,8 +54,15 @@ wrap :: proc(s: string, limit: int, allocator := context.temp_allocator) -> stri
 	first := true
 
 	for paragraph in strings.split_iterator(&rest, "\n") {
+		format, found_format := incomplete_style(paragraph)
 		if !first {
+			if found_format {
+				strings.write_string(&w.out, "\e[0m")
+			}
 			strings.write_byte(&w.out, '\n')
+		}
+		if found_format {
+			strings.write_string(&w.out, format)
 		}
 
 		first = false
@@ -74,6 +82,35 @@ wrap :: proc(s: string, limit: int, allocator := context.temp_allocator) -> stri
 	}
 
 	return strings.to_string(w.out)
+}
+
+// parse a string, and keep a start /end pair
+// assume end is \e[0m
+incomplete_style :: proc(s: string) -> (format: string, found: bool) {
+	start := make([dynamic]string, 0)
+	end := make([dynamic]string, 0)
+
+	itr := tokenizer_make(s)
+
+	for tok in next_token(&itr) {
+
+		if tok.escape {
+			if tok_is_end(tok) {
+				append(&end, tok.text)
+				continue
+			}
+			when ODIN_DEBUG {
+				fmt.printfln("token start %#v", tok)
+			}
+			append(&start, tok.text)
+		}
+	}
+
+	if len(start) == 0 || len(start) == len(end) {
+		return "", false
+	}
+
+	return strings.join(start[:len(end)], ""), true
 }
 
 

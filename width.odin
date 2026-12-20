@@ -63,6 +63,20 @@ Token :: struct {
 	escape: bool,
 }
 
+tok_is_end :: proc(t: Token) -> bool {
+	if !t.escape {
+		return false
+	}
+	switch t.text {
+	case "\e[0m":
+		return true
+	case "\e[m":
+		return true
+	case:
+		return false
+	}
+}
+
 Tokenizer :: struct {
 	src:    string,
 	pos:    int, // actual position, next run starts here
