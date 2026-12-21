@@ -4,10 +4,6 @@ import "core:mem"
 import "core:mem/virtual"
 import "core:strings"
 
-Size :: struct {
-	width, height: int,
-}
-
 Renderer :: struct {
 	arenas: [2]virtual.Arena,
 	cur:    int,

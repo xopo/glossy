@@ -80,7 +80,7 @@ terminal_enter :: proc(t: ^Terminal, mouse := false) -> bool {
 
 terminal_leave :: proc(t: ^Terminal) {
 	if !t.active {return}
-  
+
 
 	if t.mouse {
 		write_all(MOUSE_OFF)
@@ -117,4 +117,89 @@ write_all :: proc(s: string) -> int {
 	return total
 }
 
+pool_event :: proc(t: ^Terminal, timeout_ms: int) -> Event {
+	for {
+		if intrinsics.atomic_exchange(&got_winch, false) {
+			return Resize_Event{terminal_size()}
+		}
 
+		if intrinsics.atomic_load(&got_term) {
+			return Quit_Event{}
+		}
+
+		if t.in_len == 0 {
+			switch wait_readable(timeout_ms) {
+			case .Timeout:
+				return nil
+			case .Interrupted:
+				continue // a signal: loop back and look at the flags
+			case .Closed:
+				return Quit_Event{}
+			case .Ready:
+				if !fill(t) {
+					return Quit_Event{}
+				}
+			}
+		}
+
+		ev, used, complete := decode(t.in_buf[:t.in_len])
+		if !complete {
+			if wait_readable(25) == .Ready && t.in_len < len(t.in_buf) {
+				_ = fill(t)
+				continue
+			}
+			ev, used, _ = decode(t.in_buf[:t.in_len], final = true)
+		}
+
+		copy(t.in_buf[:], t.in_buf[used:t.in_len])
+		t.in_len -= used
+
+		if ev != nil {
+			return ev
+		}
+	}
+}
+
+@(private = "file")
+Wait :: enum {
+	Ready,
+	Timeout,
+	Interrupted,
+	Closed,
+}
+
+@(private = "file")
+wait_readable :: proc(timeout_ms: int) -> Wait {
+	fds := [1]posix.pollfd{{fd = posix.STDERR_FILENO, events = {.IN}}}
+	n := posix.poll(raw_data(fds[:]), 1, c.int(timeout_ms))
+	switch {
+	case n < 0:
+		return .Interrupted if posix.errno() == .EINTR else .Closed
+	case n == 0:
+		return .Timeout
+	case .HUP in fds[0].revents && .IN not_in fds[0].revents:
+		return .Closed
+	}
+	return .Ready
+}
+
+@(private = "file")
+fill :: proc(t: ^Terminal) -> bool {
+	room := t.in_buf[t.in_len:]
+	if len(room) == 0 {
+		return true
+	}
+
+	n := posix.read(posix.STDERR_FILENO, raw_data(room), c.size_t(len(room)))
+	if n < 0 {
+		return posix.errno() == .EINTR
+	}
+
+	if n == 0 {
+		return false
+	}
+
+	t.in_len += int(n)
+
+	return true
+}

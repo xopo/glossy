@@ -6,19 +6,41 @@ Color_Set :: bit_set[Color]
 
 main :: proc() {
 	clear_screen()
-	base := Style {
-		width     = 24,
-		padding   = padding(1),
-		border    = .Rounded,
-		border_fg = .Gray,
-	}
-	text := "Boxes wrap \e[32;1mtheir text to the width you\e[0m \e[31mgave them\e[0m"
-	fmt.println(render(base, text))
-	// left_box := box("some content", .Normal, .Green, title = "abcd")
+
+	// title: Style = {
+	// 	padding    = padding(3),
+	// 	align_h    = .Center,
+	// 	attrs      = {.Bold},
+	// 	fg         = .Orange,
+	// 	border     = .Normal,
+	// 	border_off = {.Top, .Left, .Right},
+	// 	border_fg  = .Gray,
+	// }
+	//
+	// text := "1Boxes wrap \e[32;1mtheir text to the width you\e[0m \e[31mgave them\e[0m"
+	// left_box := box(text, .Normal, .Green, title = "a\e[34;4mbc\e[0md")
 	// right_box := box("some content", .Normal, .Green, title = "\e[31mabd\e[0m")
-	// fmt.println(join_vertical(.Left, left_box, right_box))
+	// fmt.println(join_horizontal(.Top, left_box, right_box))
 	// left_box1 := box("some content", .Normal, .Green, title = "abcd")
 	// right_box1 := box("some content", .Normal, .Green, title = "a\e[31mb\e[0mc\e[34;4me\e[0md")
+
+	text := "2Boxes wrap \e[32;1mtheir text to the width you\e[0m \e[31mgave them\e[0m"
+	base := Style {
+		width     = 34,
+		padding   = padding(1, 8),
+		border    = .Rounded,
+		border_fg = .Gray,
+		title     = "Deck 1/19 [Front]",
+	}
+
+
+	left_s := base
+	left_s.bg = .Gray
+	left_s.fg = .Black
+	left_box := render(left_s, text)
+	fmt.printfln(join_horizontal(.Top, left_box, ""))
+
+
 }
 
 main_ :: proc() {
