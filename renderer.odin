@@ -17,7 +17,7 @@ Renderer :: struct {
 SYNC_BEGIN :: "\e[?2026h"
 SYNC_END :: "\e[?2026l"
 
-render_init :: proc(r: ^Renderer, size: Size) -> (ok: bool) {
+renderer_init :: proc(r: ^Renderer, size: Size) -> (ok: bool) {
 	for &a in r.arenas {
 		a.flags += {.Single_Thread}
 		if virtual.arena_init_growing(&a) != .None {
@@ -41,7 +41,7 @@ renderer_destroy :: proc(r: ^Renderer) {
 }
 
 // resize of the window
-render_resize :: proc(r: ^Renderer, size: Size) {
+renderer_resize :: proc(r: ^Renderer, size: Size) {
 	r.size = size
 	r.dirty = true
 }
