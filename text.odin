@@ -221,7 +221,7 @@ block_lines :: proc(block: string, allocator: mem.Allocator) -> (lines: []string
 }
 
 // block height - number of lines in the block
-block_heigh :: proc(block: string) -> int {
+block_height :: proc(block: string) -> int {
 	return strings.count(block, "\n") + 1
 }
 

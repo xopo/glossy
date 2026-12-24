@@ -37,7 +37,7 @@ main :: proc() {
 	left_s := base
 	left_s.bg = .Gray
 	left_s.fg = .Black
-	left_box := render(left_s, text)
+	left_box := render_box(left_s, text)
 	fmt.printfln(join_horizontal(.Top, left_box, ""))
 
 
@@ -101,7 +101,7 @@ main_ :: proc() {
 		border_fg = .Gray,
 	}
 
-	fmt.println(render(base, "text without join other boxes"))
+	fmt.println(render_box(base, "text without join other boxes"))
 
 	left, center, right := base, base, base
 	left.align_h = .Left
@@ -122,7 +122,12 @@ main_ :: proc() {
 
 	fmt.printfln(text)
 	fmt.println(
-		join_horizontal(.Top, render(left, text), render(center, text), render(right, text)),
+		join_horizontal(
+			.Top,
+			render_box(left, text),
+			render_box(center, text),
+			render_box(right, text),
+		),
 	)
 
 	title: Style = {
@@ -134,7 +139,7 @@ main_ :: proc() {
 		border_off = {.Top, .Left, .Right},
 		border_fg  = .Gray,
 	}
-	fmt.println(render(title, "glossy"))
+	fmt.println(render_box(title, "glossy"))
 
 
 	left_box := box("some content", .Normal, .Green, title = "Deck 1/19 [Front]")
@@ -146,9 +151,9 @@ main_ :: proc() {
 	right_box1 := box("some content", .Normal, .Green, title = "a\e[31mb\e[0mc\e[34;4me\e[0md")
 	fmt.println(join_vertical(.Left, left_box1, right_box1))
 
-	fmt.println(render({border = .Normal}, "hi"))
+	fmt.println(render_box({border = .Normal}, "hi"))
 
-	fmt.printfln("%q", render({height = 3}, "[a]"))
+	fmt.printfln("%q", render_box({height = 3}, "[a]"))
 }
 
 

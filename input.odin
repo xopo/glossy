@@ -272,3 +272,7 @@ mouse_event :: proc(code, x, y: int, released: bool) -> Event {
 
 	return ev
 }
+
+is_rune :: proc(k: Key_Event, r: rune, ctrl := false) -> bool {
+	return k.key == .Rune && k.char == r && (.Ctrl in k.mods) == ctrl && .Alt not_in k.mods
+}

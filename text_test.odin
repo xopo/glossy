@@ -116,5 +116,5 @@ test_clip_and_measure :: proc(t: ^testing.T) {
 	block := "ala\nbala\npotoc"
 	testing.expect_value(t, clip(block, 3, 2), "ala\nbal")
 	testing.expect_value(t, block_width(block), 5)
-	testing.expect_value(t, block_heigh(block), 3)
+	testing.expect_value(t, block_height(block), 3)
 }

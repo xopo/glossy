@@ -95,7 +95,7 @@ join_vertical :: proc(
 	return strings.to_string(b)
 }
 
-// place - put a block in a space
+// place - put a block in a space of width and height
 place :: proc(
 	width, height: int,
 	horizontal_align_type: Align_H,

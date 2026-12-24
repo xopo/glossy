@@ -2,6 +2,7 @@ package glossy
 
 import "base:intrinsics"
 import "core:fmt"
+import "core:log"
 import "core:mem"
 import "core:strings"
 Align_H :: enum u8 {
@@ -73,7 +74,7 @@ Style :: struct {
 }
 
 // render = lays out text accoding to style
-render :: proc(style: Style, text: string, allocator := context.temp_allocator) -> string {
+render_box :: proc(style: Style, text: string, allocator := context.temp_allocator) -> string {
 	text := text // shaddow text so we can mutate if needed
 	if strings.contains_rune(text, '\t') {
 		text, _ = strings.replace_all(text, "\t", "    ", allocator)
@@ -116,6 +117,10 @@ render :: proc(style: Style, text: string, allocator := context.temp_allocator) 
 	}
 
 	return strings.join(rows[:], "\n", allocator)
+}
+
+render_empty :: proc(height: int) -> string {
+	return render_box({height = height}, "")
 }
 
 // a string of n spaces
@@ -255,6 +260,6 @@ box :: proc(
 		title     = title,
 	}
 
-	return render(style, text, allocator)
+	return render_box(style, text, allocator)
 
 }
