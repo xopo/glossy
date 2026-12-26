@@ -21,6 +21,7 @@ Color :: enum u8 {
 	White,
 	Gray,
 	Orange,
+	Brown,
 }
 
 Attr :: enum u8 {
@@ -43,6 +44,7 @@ Color_Codes :: struct {
 color_codes := [Color]Color_Codes {
 	.None    = {"", ""},
 	.Black   = {ansi.FG_BLACK, ansi.BG_BLACK},
+	.Brown   = {ansi.FG_COLOR_8_BIT + ";94", ansi.FG_COLOR_8_BIT + ";94"},
 	.Red     = {ansi.FG_RED, ansi.BG_RED},
 	.Green   = {ansi.FG_GREEN, ansi.BG_GREEN},
 	.Yellow  = {ansi.FG_YELLOW, ansi.BG_YELLOW},

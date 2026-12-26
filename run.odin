@@ -18,7 +18,7 @@ run :: proc(
 	update: proc(model: ^M, event: Event, size: Size) -> Next,
 	view: proc(model: ^M, size: Size) -> string,
 	options := Options{},
-) {
+) -> bool {
 	t: Terminal
 	if !terminal_enter(&t, options.mouse) {
 		return false
@@ -31,7 +31,7 @@ run :: proc(
 	if !renderer_init(&r, size) {
 		return false
 	}
-	defer render_destroy()
+	defer renderer_destroy(&r)
 
 	active_terminal := &t
 	defer active_terminal = nil
@@ -56,7 +56,7 @@ run :: proc(
 		#partial switch e in event {
 		case Resize_Event:
 			size = e.size
-			render_resize(&r, size)
+			renderer_resize(&r, size)
 		case Quit_Event:
 			_ = update(model, event, size)
 			return true

@@ -60,6 +60,8 @@ renderer_end :: proc(r: ^Renderer, view: string) {
 
 	strings.builder_reset(&r.out)
 	diff_frame(&r.out, r.prev, lines, r.dirty)
+
+	r.bytes = strings.builder_len(r.out)
 	if r.bytes > 0 {
 		write_all(strings.to_string(r.out))
 	}
