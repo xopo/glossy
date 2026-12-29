@@ -71,6 +71,7 @@ Style :: struct {
 	border_fg:     Color,
 	border_bg:     Color,
 	title:         string,
+	title_index:   int,
 }
 
 // render = lays out text accoding to style
@@ -169,17 +170,32 @@ title_edge := proc(
 	left, horizontal_line, right: string,
 	edge_width: int,
 	open, title: string,
+	title_index := 0,
 	allocator: mem.Allocator,
 ) -> string {
 	b := strings.builder_make(allocator)
 	text_width := display_width_of_string(title)
 
+	edge_width := edge_width
+	pre := ""
+	pre_width := 0
+
+	if title_index > 0 {
+		pre = fmt.tprintf("[%d]%s", title_index, horizontal_line)
+		pre_width = display_width_of_string(pre)
+	}
+
 	it := tokenizer_make(title)
 	strings.write_string(&b, left)
 	strings.write_string(&b, horizontal_line)
+
+	if pre_width > 0 {
+		strings.write_string(&b, pre)
+	}
+	remaining := edge_width - pre_width - 1
 	vis_used := 0
 	last_tok: Token
-	for idx in 0 ..< edge_width - 1 {
+	for idx in 0 ..< remaining {
 		char := horizontal_line
 		if idx < text_width + 1 {
 			tok, ok := next_token(&it)
@@ -237,7 +253,11 @@ add_border :: proc(rows: ^[dynamic]string, style: Style, inner_w: int, allocator
 	if .Top in sides {
 		tl := chars.tl if .Left in sides else ""
 		tr := chars.tr if .Right in sides else ""
-		inject_at(rows, 0, edge(tl, chars.h, tr, inner_w, open, style.title, allocator))
+		inject_at(
+			rows,
+			0,
+			edge(tl, chars.h, tr, inner_w, open, style.title, style.title_index, allocator),
+		)
 	}
 	if .Bottom in sides {
 		bl := chars.bl if .Left in sides else ""

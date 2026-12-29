@@ -99,9 +99,6 @@ incomplete_style :: proc(s: string, allocator: mem.Allocator) -> (format: string
 				append(&end, tok.text)
 				continue
 			}
-			when ODIN_DEBUG {
-				fmt.printfln("token start %#v", tok)
-			}
 			append(&start, tok.text)
 		}
 	}
@@ -209,7 +206,9 @@ LnContext :: struct {
 // block_lines - split the block into line and measures the widest
 block_lines :: proc(block: string, allocator: mem.Allocator) -> (lines: []string, widest: int) {
 	lines = strings.split(block, "\n", allocator)
-	ctx := LnContext{}
+	ctx := LnContext {
+		prev_format = make([dynamic]string, 0, allocator),
+	}
 	for &line in lines {
 		line_format(line, &ctx, allocator)
 
