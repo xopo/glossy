@@ -2,7 +2,6 @@ package glossy
 
 import "base:intrinsics"
 import "core:fmt"
-import "core:log"
 import "core:mem"
 import "core:strings"
 Align_H :: enum u8 {

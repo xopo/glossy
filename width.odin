@@ -104,6 +104,12 @@ next_token :: proc(t: ^Tokenizer) -> (tok: Token, ok: bool) {
 			if w == 1 && strings.contains_rune(g.text, 0xFE0F) {
 				w = 2
 			}
+			//width 0 termianls draw these one column wied
+			if w == 0 {
+				if r, _ := utf8.decode_rune_in_string(g.text); r >= 0x3000 && r <= 0xf8ff {
+					w = 1
+				}
+			}
 			// this is an escaped token
 			return Token{text = g.text, width = w}, true
 		}

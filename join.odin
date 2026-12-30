@@ -123,7 +123,7 @@ place :: proc(
 		write_space(&b, left_gap)
 		strings.write_string(&b, line)
 		write_space(&b, right_gap)
-		if i < len(lines) {
+		if i < len(lines) - 1 || bottom > 0 {
 			strings.write_byte(&b, '\n')
 		}
 	}

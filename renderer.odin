@@ -82,26 +82,22 @@ diff_frame :: proc(b: ^strings.Builder, prev, next: []string, full: bool) {
 		move_to(b, row)
 		strings.write_string(b, line)
 		strings.write_string(b, RESET)
-		strings.write_string(b, "\e[K")
 	}
 
-	if full {
-		move_to(b, len(next))
-		strings.write_string(b, "\e[J")
-	} else {
+	if !full {
+		// rows the previous frame had
 		for row in len(next) ..< len(prev) {
 			move_to(b, row)
-			strings.write_string(b, "\e[K")
+			strings.write_string(b, "\e[2K")
 		}
 	}
 
-	if strings.builder_len(b^) == start && !full {
+	if strings.builder_len(b^) == start {
 		strings.builder_reset(b) // nothing changed, nothing to write, reset
 		return
 	}
 
 	strings.write_string(b, SYNC_END)
-
 }
 
 move_to :: proc(b: ^strings.Builder, row: int) {
@@ -110,13 +106,29 @@ move_to :: proc(b: ^strings.Builder, row: int) {
 	strings.write_string(b, ";1H")
 }
 
+// fit_to_screen - turns a view into exact size rows and collumns
 fit_to_screen :: proc(view: string, size: Size, allocator: mem.Allocator) -> []string {
 	lines := strings.split(view, "\n", allocator)
-	// truncate if too many
-	lines = lines[:size.height]
-	for &line in lines {
-		line = truncate(line, size.width, allocator)
+	rows := make([]string, max(size.height, 0), allocator)
+	for &row, i in rows {
+		row = fit_width(lines[i] if i < len(lines) else "", size.width, allocator)
 	}
 
-	return lines
+	return rows
+}
+
+// fit_width - truncate line to the width
+fit_width :: proc(line: string, width: int, allocator: mem.Allocator) -> string {
+	cut := truncate(line, width, allocator)
+	gap := width - display_width_of_string(cut)
+	if gap <= 0 {
+		return cut
+	}
+
+	b := strings.builder_make(allocator)
+	strings.write_string(&b, cut)
+	strings.write_string(&b, RESET)
+	write_space(&b, gap)
+
+	return strings.to_string(b)
 }

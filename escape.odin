@@ -44,16 +44,16 @@ Color_Codes :: struct {
 color_codes := [Color]Color_Codes {
 	.None    = {"", ""},
 	.Black   = {ansi.FG_BLACK, ansi.BG_BLACK},
-	.Brown   = {ansi.FG_COLOR_8_BIT + ";94", ansi.FG_COLOR_8_BIT + ";94"},
+	.Brown   = {ansi.FG_COLOR_8_BIT + ";94", ansi.BG_COLOR_8_BIT + ";94"},
 	.Red     = {ansi.FG_RED, ansi.BG_RED},
 	.Green   = {ansi.FG_GREEN, ansi.BG_GREEN},
 	.Yellow  = {ansi.FG_YELLOW, ansi.BG_YELLOW},
 	.Blue    = {ansi.FG_BLUE, ansi.BG_BLUE},
 	.Magenta = {ansi.FG_MAGENTA, ansi.BG_MAGENTA},
 	.Cyan    = {ansi.FG_CYAN, ansi.BG_CYAN},
-	.White   = {ansi.FG_WHITE, ansi.FG_WHITE},
+	.White   = {ansi.FG_WHITE, ansi.BG_WHITE},
 	.Gray    = {"90", "100"},
-	.Orange  = {ansi.FG_COLOR_8_BIT + ";208", ansi.FG_COLOR_8_BIT + ";208"},
+	.Orange  = {ansi.FG_COLOR_8_BIT + ";208", ansi.BG_COLOR_8_BIT + ";208"},
 }
 
 @(rodata)

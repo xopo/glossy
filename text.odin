@@ -1,6 +1,5 @@
 package glossy
 
-import "core:fmt"
 import "core:mem"
 import "core:strings"
 
@@ -41,7 +40,7 @@ Wrapper :: struct {
 // wrap =add new lines on segments when the line is largen than the limit
 // wrap("blabla", 3) = "bla\nbla"
 wrap :: proc(s: string, limit: int, allocator := context.temp_allocator) -> string {
-	if display_width_of_string(s) <= limit {
+	if block_width(s) <= limit {
 		return s
 	}
 
@@ -87,27 +86,28 @@ wrap :: proc(s: string, limit: int, allocator := context.temp_allocator) -> stri
 // parse a string, and keep a start /end pair
 // assume end is \e[0m
 incomplete_style :: proc(s: string, allocator: mem.Allocator) -> (format: string, found: bool) {
-	start := make([dynamic]string, 0, allocator)
-	end := make([dynamic]string, 0, allocator)
+	open := make([dynamic]string, 0, allocator)
 
 	itr := tokenizer_make(s)
 
 	for tok in next_token(&itr) {
 
-		if tok.escape {
-			if tok_is_end(tok) {
-				append(&end, tok.text)
-				continue
-			}
-			append(&start, tok.text)
+		if !tok.escape {
+			continue
+		}
+
+		if tok_is_end(tok) {
+			clear(&open)
+		} else {
+			append(&open, tok.text)
 		}
 	}
 
-	if len(start) == 0 || len(start) == len(end) {
+	if len(open) == 0 {
 		return "", false
 	}
 
-	return strings.join(start[:len(end)], "", allocator), true
+	return strings.join(open[:], "", allocator), true
 }
 
 
@@ -183,11 +183,9 @@ line_format :: proc(l: string, c: ^LnContext, allocator: mem.Allocator) {
 	itr := tokenizer_make(l)
 	for tok in next_token(&itr) {
 		if tok.escape {
-			end_token := tok_is_end(tok)
-			if end_token {if len(c.prev_format) > 0 {
-					pop(&c.prev_format)
-				}
-			} else if (!end_token) {
+			if tok_is_end(tok) {
+				clear(&c.prev_format)
+			} else {
 				append(&c.prev_format, tok.text)
 			}
 		}

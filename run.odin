@@ -33,8 +33,14 @@ run :: proc(
 	}
 	defer renderer_destroy(&r)
 
-	active_terminal := &t
-	defer active_terminal = nil
+	active_terminal = &t
+	active_renderer = &r
+
+	defer {
+		active_terminal = nil
+		active_renderer = nil
+	}
+
 	context.assertion_failure_proc = restore_then_fail
 
 	timeout := options.tick_ms if options.tick_ms > 0 else -1
@@ -74,9 +80,25 @@ run :: proc(
 active_terminal: ^Terminal
 
 @(private = "file")
+active_renderer: ^Renderer
+
+@(private = "file")
 restore_then_fail :: proc(prefix, message: string, loc: runtime.Source_Code_Location) -> ! {
 	if active_terminal != nil {
 		terminal_leave(active_terminal)
 	}
 	runtime.default_assertion_failure_proc(prefix, message, loc)
+}
+
+run_suspend :: proc(keep_screen := false) {
+	if active_terminal != nil {
+		terminal_suspend(active_terminal, keep_screen)
+	}
+}
+
+run_resume :: proc(keep_screen := false) {
+	if active_terminal != nil {
+		terminal_resume(active_terminal, keep_screen)
+		renderer_resize(active_renderer, terminal_size())
+	}
 }

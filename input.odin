@@ -39,6 +39,23 @@ Key :: enum u8 {
 	Down,
 	Left,
 	Right,
+	Home,
+	End,
+	Page_Up,
+	Page_Down,
+	Insert,
+	F1,
+	F2,
+	F3,
+	F4,
+	F5,
+	F6,
+	F7,
+	F8,
+	F9,
+	F10,
+	F11,
+	F12,
 }
 
 Mod :: enum u8 {
@@ -116,7 +133,7 @@ decode_escape :: proc(b: []u8, final: bool) -> (ev: Event, used: int, complete: 
 	case '[':
 		return decode_csi(b, final)
 	case '0':
-		// application mode arrows
+		// arrows/Home/End
 		if len(b) < 3 {
 			if final {
 				return nil, len(b), true
@@ -144,7 +161,8 @@ decode_escape :: proc(b: []u8, final: bool) -> (ev: Event, used: int, complete: 
 decode_csi :: proc(b: []u8, final: bool) -> (ev: Event, used: int, complete: bool) {
 	end := 2
 
-	for end < len(b) && !(b[end] >= 0x40 && b[end] <= 0x73) {
+	// final byte: 0x40 from '@' to 0x7e
+	for end < len(b) && !(b[end] >= 0x40 && b[end] <= 0x7e) {
 		end += 1
 	}
 
@@ -211,12 +229,34 @@ key_from_final :: proc(final: u8, first_param: int, mods: Mods) -> Event {
 		k = .Right
 	case 'D':
 		k = .Left
+	case 'H':
+		k = .Home
+	case 'F':
+		k = .End
+	case 'P' ..= 'S':
+		k = Key(int(Key.F1) + int(final - 'P'))
 	case 'Z':
 		return Key_Event{key = .Backtab, mods = mods + {.Shift}}
 	case '~':
 		switch first_param {
+		case 1, 7:
+			k = .Home
+		case 2:
+			k = .Insert
 		case 3:
 			k = .Delete
+		case 4, 8:
+			k = .End
+		case 5:
+			k = .Page_Up
+		case 6:
+			k = .Page_Down
+		case 11 ..= 15:
+			k = Key(int(Key.F1) + first_param - 11) // F1-f5
+		case 17 ..= 21:
+			k = Key(int(Key.F6) + first_param - 17)
+		case 23, 24:
+			k = Key(int(Key.F11) + first_param - 23)
 		case:
 			return nil
 		}
